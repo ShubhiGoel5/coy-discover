@@ -1,0 +1,566 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f0ed;
+  color: #29232d;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+button:focus-visible {
+  outline: 3px solid #6d4582;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.shell {
+  max-width: 480px;
+  /* Exactly one screen tall, so the card and buttons always fit without scrolling. */
+  height: 100dvh;
+  margin: auto;
+  background: #fffcfa;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 60px #493a3410;
+}
+header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f1e7e3;
+}
+.wordmark {
+  font-size: 35px;
+  font-weight: 850;
+  letter-spacing: -4px;
+  line-height: 1;
+}
+.wordmark span {
+  color: #ba446c;
+}
+.privacy {
+  font-size: 12px;
+  color: #735c69;
+  background: #f7eaf0;
+  padding: 7px 11px;
+  border-radius: 30px;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px 20px;
+  overflow: hidden; /* clips cards as they fly away */
+}
+/* Long content (e.g. many matches) scrolls inside main instead of the page. */
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -24px;
+  padding: 0 24px 8px;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.7px;
+  color: #9d4965;
+  margin: 0 0 4px;
+}
+h1 {
+  font-size: 34px;
+  letter-spacing: -1.7px;
+  margin: 0;
+}
+h2 {
+  margin: 0;
+  letter-spacing: -0.6px;
+}
+.matchesLink {
+  background: #f6e8ee;
+  color: #873c58;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.matchesLink span {
+  margin-left: 3px;
+}
+.switch {
+  display: flex;
+  background: #f2eeed;
+  border-radius: 12px;
+  padding: 4px;
+  margin: 18px 0 12px;
+}
+.switch button {
+  flex: 1;
+  padding: 9px;
+  background: transparent;
+  color: #6e6067;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.switch button[aria-pressed="true"] {
+  background: white;
+  color: #8b3557;
+  font-weight: 700;
+  box-shadow: 0 1px 5px #0001;
+}
+.count,
+.hint {
+  font-size: 12px;
+  color: #786c73;
+  text-align: center;
+}
+.count {
+  text-align: left;
+  margin: 12px 0;
+}
+/* Cards share one grid cell so they stack on top of each other. */
+.deck {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  /* Shrinks on short screens (the photo gets smaller); never grows past its natural size. */
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-bottom: 14px; /* room for the card peeking out behind */
+}
+.deck > .profile {
+  grid-area: 1 / 1;
+}
+.profile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #eee3e4;
+  border-radius: 24px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 9px 28px #43233115;
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    transform 0.24s ease,
+    opacity 0.2s;
+  cursor: grab;
+}
+.profile.top {
+  z-index: 1;
+}
+.profile.dragging {
+  transition: none;
+  cursor: grabbing;
+}
+.profile.back {
+  z-index: 0;
+  pointer-events: none;
+  cursor: default;
+  box-shadow: 0 4px 14px #43233110;
+}
+.profile.leaving {
+  z-index: 2;
+  pointer-events: none;
+}
+.portrait {
+  flex: 1 1 320px;
+  min-height: 110px;
+  max-height: 340px;
+  position: relative;
+  background: #f1d9e0;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.stamp {
+  position: absolute;
+  top: 24px;
+  padding: 8px 15px;
+  border: 3px solid;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 24px;
+  transform: rotate(-12deg);
+  background: #fff9;
+}
+.stamp.like {
+  left: 20px;
+  color: #226b50;
+}
+.stamp.pass {
+  right: 20px;
+  color: #b34559;
+  transform: rotate(12deg);
+}
+.details {
+  padding: 18px 20px 20px;
+}
+.details h2 {
+  font-size: 29px;
+}
+.details h2 span {
+  font-weight: 400;
+}
+.details p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 10px 0;
+}
+.details .bio {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.details .city {
+  color: #806777;
+  font-size: 13px;
+  margin: 4px 0 10px;
+}
+.interests {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.interests span {
+  padding: 6px 10px;
+  border: 1px solid #eadce2;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #6f4b60;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 20px;
+}
+.actions button {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 32px;
+  box-shadow: 0 4px 12px #0001;
+  transition: transform 0.15s;
+}
+.actions button:active {
+  transform: scale(0.92);
+}
+.passButton {
+  background: #fff;
+  color: #a34c63;
+  border: 1px solid #e8ccd5;
+}
+.likeButton {
+  background: #ad3d65;
+  color: white;
+}
+.hint {
+  margin: 12px 0 0;
+}
+/* Keyboard shortcuts only make sense with a mouse/trackpad. */
+@media (hover: none) {
+  .keyHint {
+    display: none;
+  }
+}
+.textButton {
+  display: block;
+  margin: 18px auto 0;
+  background: transparent;
+  color: #80717a;
+  font-size: 13px;
+  text-decoration: underline;
+}
+.empty .textButton {
+  background: transparent;
+  color: #80717a;
+  padding: 6px;
+  font-weight: 400;
+}
+nav {
+  display: flex;
+  border-top: 1px solid #eee5e3;
+  background: #fffdfa;
+  padding: 10px 20px max(12px, env(safe-area-inset-bottom));
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+nav button {
+  flex: 1;
+  background: none;
+  color: #80717a;
+  font-size: 12px;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+}
+nav button span {
+  font-size: 25px;
+  line-height: 1;
+}
+nav button[aria-current] {
+  color: #a23860;
+  font-weight: 750;
+}
+.empty {
+  text-align: center;
+  padding: 65px 12px;
+  color: #675963;
+}
+.empty h2 {
+  color: #30252e;
+}
+.empty p {
+  line-height: 1.5;
+  font-size: 14px;
+}
+.empty button,
+.matchModal button {
+  background: #ad3d65;
+  color: white;
+  border-radius: 12px;
+  padding: 13px 20px;
+  font-weight: 650;
+  margin-top: 12px;
+}
+.bigIcon {
+  font-size: 58px;
+  color: #ad3d65;
+  margin-bottom: 18px;
+}
+.matchList {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.matchList article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  border: 1px solid #eee3e4;
+  border-radius: 16px;
+  padding: 12px;
+}
+.matchList img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.matchList h2 {
+  font-size: 18px;
+}
+.matchList p {
+  font-size: 13px;
+  margin: 4px 0;
+  color: #786c73;
+}
+.matchList article > span {
+  margin-left: auto;
+  color: #8b3557;
+  font-size: 12px;
+}
+dialog {
+  border: 0;
+  border-radius: 24px;
+  width: min(90%, 380px);
+  padding: 28px;
+  color: #30252e;
+  box-shadow: 0 20px 70px #0003;
+}
+dialog::backdrop {
+  background: #2d172ab0;
+}
+dialog[open] {
+  animation: dialog-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+dialog[open]::backdrop {
+  animation: fade-in 0.25s ease-out;
+}
+.matchHearts {
+  display: flex;
+  gap: 14px;
+  font-size: 58px;
+  line-height: 1;
+  color: #ad3d65;
+  margin-bottom: 18px;
+}
+/* The two hearts slide in from opposite sides and meet in the middle. */
+.matchHearts span {
+  display: inline-block;
+  animation: heart-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.1s both;
+  --from: -40px;
+}
+.matchHearts span:last-child {
+  --from: 40px;
+}
+.matchModal img {
+  animation: pop-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.25s both;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes heart-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from)) scale(0.4);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.matchModal {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+.matchModal h2 {
+  font-size: 32px;
+  color: #a23860;
+}
+.matchModal img {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 18px 0 0;
+  border: 4px solid #f2dce7;
+}
+.matchModal button {
+  width: 100%;
+}
+.matchModal .secondary {
+  background: #f6e8ee;
+  color: #873c58;
+}
+.error {
+  background: #fff0ee;
+  color: #903f3f;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.error button {
+  background: transparent;
+  text-decoration: underline;
+  color: inherit;
+}
+@media (max-width: 370px) {
+  main {
+    padding: 16px;
+  }
+  .details {
+    padding: 14px;
+  }
+  .heading h1 {
+    font-size: 29px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Short phones: tighten spacing so the whole card and both buttons fit on screen. */
+@media (max-height: 880px) {
+  header {
+    padding: 12px 20px;
+  }
+  .wordmark {
+    font-size: 30px;
+  }
+  main {
+    padding: 12px 20px 10px;
+  }
+  .eyebrow {
+    display: none;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .switch {
+    margin: 10px 0 6px;
+  }
+  .switch button {
+    padding: 7px;
+  }
+  .count {
+    margin: 4px 0 8px;
+  }
+  .details {
+    padding: 12px 16px 14px;
+  }
+  .details h2 {
+    font-size: 24px;
+  }
+  .actions {
+    margin-top: 6px;
+  }
+  .actions button {
+    width: 56px;
+    height: 56px;
+    font-size: 28px;
+  }
+  .hint {
+    margin-top: 6px;
+  }
+  nav {
+    padding-top: 6px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 700px) {
+  .hint {
+    display: none;
+  }
+}
+@media (max-height: 620px) {
+  .count,
+  .interests {
+    display: none;
+  }
+}
